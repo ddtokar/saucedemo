@@ -23,6 +23,10 @@ export class LoginPage {
     await this.loginButton.click();
   }
 
+  getLoginButton(): Locator {
+    return this.loginButton;
+  }
+
   getErrorMessage(): Locator {
     return this.errorMessage;
   }
