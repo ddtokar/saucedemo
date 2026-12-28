@@ -1,0 +1,21 @@
+{
+  "name": "saucedemo",
+  "version": "1.0.0",
+  "description": "Playwright tests for saucedemo",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddtokar/saucedemo.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ddtokar/saucedemo/issues"
+  },
+  "homepage": "https://github.com/ddtokar/saucedemo#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
