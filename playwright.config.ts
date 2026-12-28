@@ -1,12 +1,11 @@
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+/* Variables that are already set, such as GitHub Actions secrets, take precedence over `.env`. */
+dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
+
+const LOGIN_TESTS = '**/login.spec.ts';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -31,25 +30,43 @@ export default defineConfig({
     /* The application exposes test hooks via `data-test` instead of the default `data-testid`. */
     testIdAttribute: 'data-test',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    /* Keep traces of failed tests only. See https://playwright.dev/docs/trace-viewer */
+    trace: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'chromium',
+      name: 'setup',
+      testMatch: '**/*.setup.ts',
+    },
+
+    /* Unauthenticated: Login tests must not depend on the authentication setup. */
+    {
+      name: 'login-chromium',
+      testMatch: LOGIN_TESTS,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
-      name: 'firefox',
+      name: 'login-firefox',
+      testMatch: LOGIN_TESTS,
       use: { ...devices['Desktop Firefox'] },
     },
 
+    /* Authenticated: the saved state is loaded by the fixtures in `src/fixtures/testFixtures.ts`. */
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: 'chromium',
+      testIgnore: LOGIN_TESTS,
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+    },
+
+    {
+      name: 'firefox',
+      testIgnore: LOGIN_TESTS,
+      use: { ...devices['Desktop Firefox'] },
+      dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */
