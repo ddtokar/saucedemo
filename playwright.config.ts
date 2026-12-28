@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 const LOGIN_TESTS = '**/login.spec.ts';
+const API_TESTS = '**/tests/api/**/*.spec.ts';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -41,6 +42,13 @@ export default defineConfig({
       testMatch: '**/*.setup.ts',
     },
 
+    /* No browser and no authentication: these tests use only the `request` fixture. */
+    {
+      name: 'api',
+      testMatch: API_TESTS,
+      use: { baseURL: 'https://jsonplaceholder.typicode.com' },
+    },
+
     /* Unauthenticated: Login tests must not depend on the authentication setup. */
     {
       name: 'login-chromium',
@@ -57,14 +65,14 @@ export default defineConfig({
     /* Authenticated: the saved state is loaded by the fixtures in `src/fixtures/testFixtures.ts`. */
     {
       name: 'chromium',
-      testIgnore: LOGIN_TESTS,
+      testIgnore: [LOGIN_TESTS, API_TESTS],
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },
 
     {
       name: 'firefox',
-      testIgnore: LOGIN_TESTS,
+      testIgnore: [LOGIN_TESTS, API_TESTS],
       use: { ...devices['Desktop Firefox'] },
       dependencies: ['setup'],
     },
