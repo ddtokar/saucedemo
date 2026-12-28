@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { FooterComponent } from '../components/FooterComponent';
 import { HeaderComponent } from '../components/HeaderComponent';
+import { parsePriceToCents } from '../utils/money';
 
 export class ProductsPage {
   static readonly URL = '/inventory.html';
@@ -36,10 +37,15 @@ export class ProductsPage {
     await this.sortDropdown.selectOption(ProductsPage.PRICE_LOW_TO_HIGH);
   }
 
-  /** Returns prices in their current display order, without waiting for sorting to finish. */
+  /** Returns prices in integer cents, in their current display order, without waiting for sorting to finish. */
   async getDisplayedPrices(): Promise<number[]> {
     const priceTexts = await this.productPrices.allInnerTexts();
-    return priceTexts.map((text) => this.parsePrice(text));
+    return priceTexts.map(parsePriceToCents);
+  }
+
+  async getProductPriceInCents(productName: string): Promise<number> {
+    const priceText = await this.getProductItem(productName).getByTestId('inventory-item-price').innerText();
+    return parsePriceToCents(priceText);
   }
 
   async addProductToCart(productName: string): Promise<void> {
@@ -52,13 +58,5 @@ export class ProductsPage {
 
   private getProductItem(productName: string): Locator {
     return this.productItems.filter({ has: this.page.getByText(productName, { exact: true }) });
-  }
-
-  private parsePrice(text: string): number {
-    const match = /^\$(\d+\.\d{2})$/.exec(text.trim());
-    if (!match) {
-      throw new Error(`Unable to parse product price: "${text}"`);
-    }
-    return Number(match[1]);
   }
 }
