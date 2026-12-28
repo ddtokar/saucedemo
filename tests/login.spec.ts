@@ -1,6 +1,6 @@
 ﻿import { test, expect } from '@playwright/test';
-import { InventoryPage } from '../src/pages/InventoryPage';
 import { LoginPage } from '../src/pages/LoginPage';
+import { ProductsPage } from '../src/pages/ProductsPage';
 
 test('should open login page', async ({ page }) => {
     const loginPage = new LoginPage(page);
@@ -12,14 +12,14 @@ test('should open login page', async ({ page }) => {
 
 test('should log in with valid credentials', async ({ page }) => {
     const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
+    const productsPage = new ProductsPage(page);
 
     await loginPage.open();
     await loginPage.login('standard_user', 'secret_sauce');
 
-    await expect(page).toHaveURL(InventoryPage.URL);
-    await expect(inventoryPage.pageTitle).toHaveText(InventoryPage.TITLE);
-    await expect(inventoryPage.pageTitle).toBeVisible();
+    await expect(page).toHaveURL(ProductsPage.URL);
+    await expect(productsPage.pageTitle).toHaveText(ProductsPage.TITLE);
+    await expect(productsPage.pageTitle).toBeVisible();
 });
 
 interface InvalidLoginCase {
