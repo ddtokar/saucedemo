@@ -35,7 +35,7 @@ Centralize page-specific URLs and stable identifying text in the owning Page Obj
 Example:
 
 ```typescript
-class InventoryPage {
+class ProductsPage {
   static readonly URL = '/inventory.html';
   static readonly TITLE = 'Products';
 }
@@ -52,9 +52,9 @@ Assertions belong in tests, not Page Objects.
 Example:
 
 ```typescript
-await expect(page).toHaveURL(InventoryPage.URL);
-await expect(inventoryPage.pageTitle).toHaveText(InventoryPage.TITLE);
-await expect(inventoryPage.pageTitle).toBeVisible();
+await expect(page).toHaveURL(ProductsPage.URL);
+await expect(productsPage.pageTitle).toHaveText(ProductsPage.TITLE);
+await expect(productsPage.pageTitle).toBeVisible();
 ```
 
 Do not implement assertions inside Page Object methods.
